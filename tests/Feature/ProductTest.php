@@ -145,6 +145,45 @@ class ProductTest extends TestCase
         $this->assertModelMissing($product);
     }
 
+    public function test_slug_is_unique_and_stays_the_same_when_the_name_changes(): void
+    {
+        $first = Product::factory()->create(['name' => 'Gaming Mouse']);
+        $second = Product::factory()->create(['name' => 'Gaming Mouse']);
+
+        $this->assertSame('gaming-mouse', $first->slug);
+        $this->assertSame('gaming-mouse-2', $second->slug);
+
+        $first->update(['name' => 'Office Mouse']);
+
+        $this->getJson('/api/v1/products/slug/gaming-mouse')
+            ->assertOk()
+            ->assertJsonPath('data.id', $first->id)
+            ->assertJsonPath('data.name', 'Office Mouse');
+        $this->getJson('/api/v1/products/slug/office-mouse')->assertNotFound();
+    }
+
+    public function test_slug_can_be_edited(): void
+    {
+        $product = Product::factory()->for($this->user)->create(['name' => 'Gaming Mouse']);
+        Product::factory()->create(['name' => 'Keyboard']);
+        $uri = "/api/v1/products/{$product->id}";
+        $data = ['name' => 'Gaming Mouse', 'price' => 10, 'category_id' => $product->category_id];
+
+        $this->putJson($uri, [...$data, 'slug' => 'pro-mouse'])->assertOk()->assertJsonPath('data.slug', 'pro-mouse');
+        $this->putJson($uri, [...$data, 'slug' => 'pro-mouse'])->assertOk();
+        $this->putJson($uri, $data)->assertOk()->assertJsonPath('data.slug', 'pro-mouse');
+        $this->putJson($uri, [...$data, 'slug' => ''])->assertOk()->assertJsonPath('data.slug', 'pro-mouse');
+
+        foreach (['keyboard', 'Pro Mouse', 'pro--mouse', '-pro', 'pro/mouse'] as $slug) {
+            $this->putJson($uri, [...$data, 'slug' => $slug])->assertUnprocessable()->assertJsonValidationErrors('slug');
+        }
+    }
+
+    public function test_name_without_latin_letters_still_gets_a_slug(): void
+    {
+        $this->assertSame('product', Product::factory()->create(['name' => '!!!'])->slug);
+    }
+
     public function test_missing_product_returns_not_found(): void
     {
         $this->getJson('/api/v1/products/999')

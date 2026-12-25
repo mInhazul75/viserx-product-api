@@ -13,6 +13,7 @@ class ProductData
         public readonly int $categoryId,
         public readonly ?int $stock = null,
         public readonly ?array $variants = null,
+        public readonly ?string $slug = null,
     ) {
     }
 
@@ -37,6 +38,7 @@ class ProductData
             (int) $data['category_id'],
             $stock,
             $variants,
+            $data['slug'] ?? null,
         );
     }
 
@@ -51,6 +53,11 @@ class ProductData
 
         if ($this->stock !== null) {
             $data['stock'] = $this->stock;
+        }
+
+        // empty slug = generate it on create, keep the old one on edit
+        if ($this->slug !== null) {
+            $data['slug'] = $this->slug;
         }
 
         return $data;

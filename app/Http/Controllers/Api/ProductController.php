@@ -34,6 +34,13 @@ class ProductController
         return ApiResponse::success('Product retrieved successfully', new ProductResource($product));
     }
 
+    public function showBySlug(string $slug): JsonResponse
+    {
+        $product = $this->productService->findBySlug($slug);
+
+        return ApiResponse::success('Product retrieved successfully', new ProductResource($product));
+    }
+
     public function store(StoreProductRequest $request): JsonResponse
     {
         $product = $this->productService->create($request->toDto(), $request->user()->id);

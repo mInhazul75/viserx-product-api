@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -15,6 +16,7 @@ class Product extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'description',
         'price',
         'category_id',
@@ -24,6 +26,25 @@ class Product extends Model
     protected $attributes = [
         'stock' => 0,
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Product $product): void {
+            $product->slug ??= self::uniqueSlug($product->name);
+        });
+    }
+
+    public static function uniqueSlug(string $name): string
+    {
+        $base = rtrim(substr(Str::slug($name), 0, 200), '-') ?: 'product';
+        $slug = $base;
+
+        for ($number = 2; self::where('slug', $slug)->exists(); $number++) {
+            $slug = "{$base}-{$number}";
+        }
+
+        return $slug;
+    }
 
     public function category(): BelongsTo
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -137,9 +138,12 @@ class AuthTest extends TestCase
             ->assertUnauthorized();
     }
 
-    public function test_products_can_be_listed_without_a_token(): void
+    public function test_products_can_be_viewed_without_a_token(): void
     {
+        $product = Product::factory()->create();
+
         $this->getJson('/api/v1/products')->assertOk();
+        $this->getJson("/api/v1/products/slug/{$product->slug}")->assertOk()->assertJsonPath('data.id', $product->id);
     }
 
     #[DataProvider('protectedRoutes')]

@@ -24,6 +24,8 @@ interface ProductRepositoryInterface
 
     public function findOrFail(int $id): Product;
 
+    public function findBySlugOrFail(string $slug): Product;
+
     public function create(ProductData $data, int $userId): Product;
 
     public function update(Product $product, ProductData $data): Product;

@@ -38,6 +38,11 @@ class ProductService
         return $this->products->findOrFail($id);
     }
 
+    public function findBySlug(string $slug): Product
+    {
+        return $this->products->findBySlugOrFail($slug);
+    }
+
     public function create(ProductData $data, int $userId): Product
     {
         $product = DB::transaction(fn () => $this->products->create($data, $userId));

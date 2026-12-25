@@ -12,6 +12,13 @@
         <input id="name" name="name" value="{{ old('name', $product?->name) }}" maxlength="255" required autofocus>
         @include('admin.partials.error', ['field' => 'name'])
 
+        @if ($product)
+            <label for="slug">Slug</label>
+            <input id="slug" name="slug" value="{{ old('slug', $product->slug) }}" maxlength="255">
+            <p class="muted">Used in the product link. Changing it breaks links that were already shared.</p>
+            @include('admin.partials.error', ['field' => 'slug'])
+        @endif
+
         <label for="category_id">Category</label>
         <select id="category_id" name="category_id" required>
             <option value="">Select a category</option>

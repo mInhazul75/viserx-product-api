@@ -104,6 +104,19 @@ class AdminPanelTest extends TestCase
         $this->get("/admin/products/{$product->id}/edit")->assertNotFound();
     }
 
+    public function test_product_slug_can_be_edited(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(), 'web');
+        $product = Product::factory()->create(['name' => 'Phone']);
+        $data = ['name' => 'Phone', 'price' => 20, 'category_id' => $product->category_id];
+
+        $this->get('/admin/products/create')->assertDontSee('name="slug"', false);
+        $this->get("/admin/products/{$product->id}/edit")->assertSee('value="phone"', false);
+        $this->put("/admin/products/{$product->id}", [...$data, 'slug' => 'smart-phone'])->assertSessionHasNoErrors();
+        $this->assertSame('smart-phone', $product->refresh()->slug);
+        $this->put("/admin/products/{$product->id}", [...$data, 'slug' => 'Smart Phone'])->assertSessionHasErrors('slug');
+    }
+
     public function test_products_can_be_filtered_and_paginated(): void
     {
         $category = Category::factory()->create();

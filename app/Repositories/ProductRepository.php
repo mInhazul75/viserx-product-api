@@ -65,6 +65,11 @@ class ProductRepository implements ProductRepositoryInterface
         return Product::with($this->relations)->findOrFail($id);
     }
 
+    public function findBySlugOrFail(string $slug): Product
+    {
+        return Product::with($this->relations)->where('slug', $slug)->firstOrFail();
+    }
+
     public function create(ProductData $data, int $userId): Product
     {
         $product = new Product($data->toArray());

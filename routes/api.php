@@ -29,6 +29,7 @@ Route::prefix('v1')->group(function (): void {
         Route::prefix('products')->controller(ProductController::class)->group(function (): void {
             Route::get('/', 'index')->withoutMiddleware('auth:api');
             Route::post('/', 'store');
+            Route::get('slug/{slug}', 'showBySlug')->withoutMiddleware('auth:api');
             Route::get('{id}', 'show');
             Route::put('{id}', 'update');
             Route::delete('{id}', 'destroy');

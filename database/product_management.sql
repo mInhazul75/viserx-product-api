@@ -99,7 +99,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `product_images`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -146,7 +146,9 @@ CREATE TABLE `products` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
   `stock` int(10) unsigned NOT NULL DEFAULT 0,
+  `slug` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `products_slug_unique` (`slug`),
   KEY `products_created_at_index` (`created_at`),
   KEY `products_price_index` (`price`),
   KEY `products_category_id_index` (`category_id`),
@@ -214,7 +216,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2025_01_01_000000_create_categories_table',1),(5,'2025_01_01_000001_create_products_table',1),(6,'2026_12_25_000000_add_is_admin_to_users_table',1),(7,'2026_12_25_000001_add_user_id_to_products_table',1),(8,'2026_12_25_000002_add_stock_variants_and_images_to_products',1);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2025_01_01_000000_create_categories_table',1),(5,'2025_01_01_000001_create_products_table',1),(6,'2026_12_25_000000_add_is_admin_to_users_table',1),(7,'2026_12_25_000001_add_user_id_to_products_table',1),(8,'2026_12_25_000002_add_stock_variants_and_images_to_products',1),(9,'2026_12_25_000003_add_slug_to_products_table',2);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -230,7 +232,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
-INSERT INTO `products` VALUES (1,'Business Laptop 14\"','Lightweight laptop with 16 GB RAM and 512 GB SSD',75000.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(2,'Wireless Noise-Cancelling Headphones','Over-ear headphones with 30-hour battery life',18500.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(3,'4K Monitor 27\"','IPS display with USB-C power delivery',42000.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(4,'Mechanical Keyboard','Hot-swappable keyboard with tactile switches',8900.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(5,'Stainless Steel Electric Kettle','1.7 litre kettle with automatic shut-off',2450.00,2,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(6,'Air Fryer 5L','Digital air fryer with eight presets',11900.00,2,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(7,'Ceramic Dinner Set','16-piece dinner set for four people',5600.00,2,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(8,'Clean Code','A handbook of agile software craftsmanship by Robert C. Martin',3200.00,3,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(9,'Designing Data-Intensive Applications','Principles of reliable data systems by Martin Kleppmann',4100.00,3,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(10,'Yoga Mat 6mm','Non-slip exercise mat with carrying strap',1650.00,4,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(11,'Two-Person Camping Tent','Waterproof tent with a quick-pitch frame',9800.00,4,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(12,'Ergonomic Office Chair','Adjustable lumbar support with mesh back',21500.00,5,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25),(13,'A5 Dotted Notebook','160 pages of 100 gsm paper',480.50,5,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25);
+INSERT INTO `products` VALUES (1,'Business Laptop 14\"','Lightweight laptop with 16 GB RAM and 512 GB SSD',75000.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'business-laptop-14'),(2,'Wireless Noise-Cancelling Headphones','Over-ear headphones with 30-hour battery life',18500.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'wireless-noise-cancelling-headphones'),(3,'4K Monitor 27\"','IPS display with USB-C power delivery',42000.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'4k-monitor-27'),(4,'Mechanical Keyboard','Hot-swappable keyboard with tactile switches',8900.00,1,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'mechanical-keyboard'),(5,'Stainless Steel Electric Kettle','1.7 litre kettle with automatic shut-off',2450.00,2,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'stainless-steel-electric-kettle'),(6,'Air Fryer 5L','Digital air fryer with eight presets',11900.00,2,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'air-fryer-5l'),(7,'Ceramic Dinner Set','16-piece dinner set for four people',5600.00,2,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'ceramic-dinner-set'),(8,'Clean Code','A handbook of agile software craftsmanship by Robert C. Martin',3200.00,3,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'clean-code'),(9,'Designing Data-Intensive Applications','Principles of reliable data systems by Martin Kleppmann',4100.00,3,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'designing-data-intensive-applications'),(10,'Yoga Mat 6mm','Non-slip exercise mat with carrying strap',1650.00,4,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'yoga-mat-6mm'),(11,'Two-Person Camping Tent','Waterproof tent with a quick-pitch frame',9800.00,4,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'two-person-camping-tent'),(12,'Ergonomic Office Chair','Adjustable lumbar support with mesh back',21500.00,5,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'ergonomic-office-chair'),(13,'A5 Dotted Notebook','160 pages of 100 gsm paper',480.50,5,'2026-12-25 07:55:37','2026-12-25 07:55:37',NULL,25,'a5-dotted-notebook');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 

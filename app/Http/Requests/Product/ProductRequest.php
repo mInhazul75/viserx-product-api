@@ -8,6 +8,7 @@ use App\DTOs\Product\ProductData;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 abstract class ProductRequest extends FormRequest
@@ -16,6 +17,14 @@ abstract class ProductRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'slug' => [
+                'bail',
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/D',
+                Rule::unique('products', 'slug')->ignore((int) $this->route('id')),
+            ],
             'description' => ['nullable', 'string', 'max:5000'],
             'price' => ['bail', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'category_id' => ['bail', 'required', 'integer', 'exists:categories,id'],
@@ -55,6 +64,7 @@ abstract class ProductRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'slug.regex' => 'The slug may only contain lowercase letters, numbers and single hyphens.',
             'price.min' => 'The price field must be greater than or equal to 0.',
         ];
     }
